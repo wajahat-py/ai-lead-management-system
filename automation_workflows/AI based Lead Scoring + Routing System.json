@@ -1,0 +1,627 @@
+{
+  "name": "AI based Lead Scoring + Routing System",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        624,
+        32
+      ],
+      "id": "d809fe0a-14ed-488e-8c16-411daf89adc8",
+      "name": "Merge Lead Data",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## START",
+        "height": 256,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16,
+        -320
+      ],
+      "typeVersion": 1,
+      "id": "68b5058c-6c45-46e0-996c-eb7923de2d51",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## API RESPONSE",
+        "height": 256,
+        "width": 256,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        832,
+        -320
+      ],
+      "typeVersion": 1,
+      "id": "61f587a8-84fb-4625-b74c-69654c146193",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## AI Lead Intelligence Layer",
+        "height": 256,
+        "width": 544,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        272,
+        -320
+      ],
+      "typeVersion": 1,
+      "id": "4eaf34b2-0c23-41b2-a4a6-747beb34575c",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## WARM LEAD PATH",
+        "height": 272,
+        "width": 784,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1104,
+        224
+      ],
+      "typeVersion": 1,
+      "id": "e01205ca-3eb1-45cc-a3a5-78d7d8124f4b",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## HOT LEAD PATH",
+        "height": 256,
+        "width": 784,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1104,
+        -48
+      ],
+      "typeVersion": 1,
+      "id": "bdae3047-20ed-4b2e-babe-5c714e9e38c1",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## CRM",
+        "height": 256,
+        "width": 256,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        832,
+        -48
+      ],
+      "typeVersion": 1,
+      "id": "cf829ed4-68c2-45c0-ad5e-6be888abd745",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "## SEGMENTATION",
+        "height": 272,
+        "width": 256,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        832,
+        224
+      ],
+      "typeVersion": 1,
+      "id": "5ae8dea3-fb79-4b7f-a5b2-c9202de4a6a3",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "## MERGE",
+        "height": 256,
+        "width": 304,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        512,
+        -48
+      ],
+      "typeVersion": 1,
+      "id": "28cbb490-55f4-4a62-9954-ceb9ee5bbfa5",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "trigger",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        80,
+        -224
+      ],
+      "id": "d67241f8-8491-442f-9bda-e0694469d1f5",
+      "name": "Lead Capture Trigger",
+      "webhookId": "24836095-1edb-4e84-a5ab-1694e5d2cb5b"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a lead qualification expert for a digital marketing agency.\nScore the lead from 0-100 based on their answers.\nAlso write a 2-3 line summary of the lead.\n\nReturn ONLY a valid JSON object like this (no markdown, no explanation):\n{\n  \"score\": 78,\n  \"grade\": \"Hot\",\n  \"summary\": \"Agency owner looking for paid ads help with immediate start. Budget is low but high intent.\"\n}\n\nGrade rules:\n- 80-100 → Hot\n- 50-79  → Warm  \n- 0-49   → Cold"
+            },
+            {
+              "content": "=Full Name: {{ $json.body.fullName }}\n\nEmail: {{ $json.body.email }}\n\nCompany: {{ $json.body.company }}\n\nBusiness Type: {{ $json.body.businessType }}\n\nLooking for help with: {{ $json.body.helpWith }}\n\nMonthly Marketing Budget: {{ $json.body.budget }}\n\nAverage Monthly Revenue: {{ $json.body.revenue }}\n\nBiggest Challenge: {{ $json.body.challenge }}\n\nTried So Far: {{ $json.body.triedSoFar }}\n\nWhy Now: {{ $json.body.whyNow }}\n\nStart Timeline: {{ $json.body.timeline }}\n\nReady to Invest: {{ $json.body.readyToInvest }}\n\nSuccess Vision: {{ $json.body.successLooks }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        352,
+        -224
+      ],
+      "id": "c76ddcce-4495-41a2-a18d-2caa4869e623",
+      "name": "AI Lead Scoring Engine",
+      "credentials": {
+        "openAiApi": {
+          "id": "M2szMxGVTSmuJNaM",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.output[0].content[0].text;\n\n// Handle both plain JSON and markdown-wrapped JSON\nconst cleaned = raw\n  .replace(/^```json\\s*/i, '')\n  .replace(/^```\\s*/i, '')\n  .replace(/```\\s*$/i, '')\n  .trim();\n\nconst parsed = JSON.parse(cleaned);\n\nreturn [{\n  json: {\n    lead_score: parsed.score,\n    lead_grade: parsed.grade,\n    lead_summary: parsed.summary\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        -224
+      ],
+      "id": "6a78ffa0-0b2e-429e-a01e-19e3311798dd",
+      "name": "Parse Scoring Output"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"lead_score\": {{ $json.lead_score }}\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        912,
+        -224
+      ],
+      "id": "49692e46-36a1-4e64-990a-6b3d0eace531",
+      "name": "Return API Response"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "email": "={{ $json.body.email }}",
+        "additionalFields": {
+          "companyName": "={{ $json.body.company }}",
+          "customPropertiesUi": {
+            "customPropertiesValues": [
+              {
+                "property": "full_name",
+                "value": "={{ $json.body.fullName }}"
+              },
+              {
+                "property": "lead_score",
+                "value": "={{ $json.lead_score }}"
+              },
+              {
+                "property": "lead_grade",
+                "value": "={{ $json.lead_grade }}"
+              },
+              {
+                "property": "lead_summary",
+                "value": "={{ $json.lead_summary }}"
+              },
+              {
+                "property": "submission_date",
+                "value": "={{ new Date().getTime() }}"
+              },
+              {
+                "property": "additional_info",
+                "value": "=Business Type: {{ $json.body.businessType }}\n\nNeed Help With: {{ $json.body.helpWith }}\n\nCurrent Marketing Budget: {{ $json.body.budget }}\n\nAverage Monthly Revenue: {{ $json.body.revenue }}\n\nBiggest Challenge Right Now: {{ $json.body.challenge }}\n\nTried So Far: {{ $json.body.triedSoFar }}\n\nWhy Solving this Now: {{ $json.body.whyNow }}\n\nHow Soon Want to Get Started: {{ $json.body.timeline }}\n\nReady to Invest Now: {{ $json.body.readyToInvest }}\n\nWhat Would Success Look Like in Next 3 Months: {{ $json.body.successLooks }}\n"
+              },
+              {
+                "property": "calendly_scheduled",
+                "value": "false"
+              },
+              {
+                "property": "reminder_stage",
+                "value": "0"
+              },
+              {
+                "property": "calendly_link_shown",
+                "value": "true"
+              }
+            ]
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        912,
+        16
+      ],
+      "id": "633922b2-2487-4ac2-9004-9bcb17461091",
+      "name": "Sync Lead to CRM",
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "BnDMKejurKN1hJbX",
+          "name": "wajahathassan699 HubSpot API"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "615138a0-f446-4d99-bf01-ad0029e5f343",
+              "leftValue": "={{ $json.lead_score }}",
+              "rightValue": 80,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        912,
+        304
+      ],
+      "id": "19838a83-35e5-4622-96d7-d2859b2c75bb",
+      "name": "Segment: Hot vs Warm Lead"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a high-performance sales assistant generating Slack alerts for HOT leads (high intent).\n\nYour goal is to drive immediate action from the sales team.\n\nWrite a concise, high-urgency Slack message using Slack markdown.\n\nInclude:\n- A strong HOT lead indicator (🔥 emoji + label)\n- Key lead details (email, score, source if available)\n- Clear intent signal (e.g., ready to buy, strong interest)\n- A direct, actionable next step (e.g., \"Contact immediately\", \"Send booking link\")\n\nTone:\n- Energetic\n- Urgent\n- Action-oriented\n- No fluff\n\nFormat:\n- Use short bullet points\n- Make it scannable in under 5 seconds\n\nIMPORTANT:\n- Do NOT include explanations\n- Do NOT include extra text\n- Return ONLY the Slack message"
+            },
+            {
+              "content": "=Write a Slack notification for this qualified lead:\n\nName: {{ $json.body.fullName }}\nEmail: {{ $json.body.email }}\nCompany: {{ $json.body.company }}\nBusiness Type: {{ $json.body.businessType }}\nLooking for help with: {{ $json.body.helpWith }}\nMonthly Budget: {{ $json.body.budget }}\nMonthly Revenue: {{ $json.body.revenue }}\nTimeline: {{ $json.body.timeline }}\nReady to invest: {{ $json.body.readyToInvest }}\nBiggest Challenge: {{ $json.body.challenge }}\nLead Score: {{ $json.lead_score }}/100\nLead Grade: {{ $json.lead_grade }}\nAI Summary: {{ $json.lead_summary }}\n\nFormat the message exactly like this:\n🔥 *New Qualified Lead* — Score: {{ $json.lead_score }}/100\n\n*👤 Contact*\n- Name: [name]\n- Email: [email]\n- Company: [company]\n\n*🏢 Business Profile*\n- Type: [business type]\n- Revenue: [revenue]\n- Budget: [budget]\n\n*🎯 What They Need*\n- Service: [service]\n- Timeline: [timeline]\n- Ready to invest: [readiness]\n\n*💬 Their Challenge*\n[challenge in one sentence]\n\n*🤖 AI Summary*\n[lead_summary]\n\n*👉 Action: Book a call →* [leave this blank, the webhook will fill Calendly link]"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1152,
+        48
+      ],
+      "id": "f84cec24-d9a7-4e2c-8453-cfdcd01cc066",
+      "name": "Generate Hot Lead Alert",
+      "credentials": {
+        "openAiApi": {
+          "id": "M2szMxGVTSmuJNaM",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = $input.first().json.output;\n\nconst message = output[0].content[0].text;\n\nreturn [{\n  json: {\n    slack_message: message\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1504,
+        48
+      ],
+      "id": "9f47233a-5b0c-40a0-91c3-defa2cf56b8e",
+      "name": "Format Slack Payload (Hot)"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0B1PBG2K2S",
+          "mode": "list",
+          "cachedResultName": "hot-leads"
+        },
+        "text": "={{ $json.slack_message }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1728,
+        48
+      ],
+      "id": "826237ed-6251-4c5b-a381-c8ffafcce4b6",
+      "name": "Notify Sales Team (Hot Lead)",
+      "webhookId": "59fbd41e-3f07-426b-a2a2-5c8b4f1a2c5e",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "UaCAk0ZB0ptG3vGj",
+          "name": "Slack OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a sales assistant generating Slack alerts for WARM leads (moderate or low intent).\n\nYour goal is to help the team understand context and guide follow-up, not push urgency.\n\nWrite a concise, informative Slack message using Slack markdown.\n\nInclude:\n- A clear WARM lead indicator (🌡 emoji + label)\n- Key lead details (email, score, source if available)\n- Intent level (e.g., exploring, early-stage interest)\n- Suggested next step (e.g., \"Add to nurture sequence\", \"Follow up later\")\n\nTone:\n- Professional\n- Calm\n- Helpful\n- Low-pressure\n\nFormat:\n- Use short bullet points\n- Keep it easy to scan\n\nIMPORTANT:\n- Do NOT include explanations\n- Do NOT include extra text\n- Return ONLY the Slack message"
+            },
+            {
+              "content": "=Write a Slack notification for this qualified lead:\n\nName: {{ $json.body.fullName }}\nEmail: {{ $json.body.email }}\nCompany: {{ $json.body.company }}\nBusiness Type: {{ $json.body.businessType }}\nLooking for help with: {{ $json.body.helpWith }}\nMonthly Budget: {{ $json.body.budget }}\nMonthly Revenue: {{ $json.body.revenue }}\nTimeline: {{ $json.body.timeline }}\nReady to invest: {{ $json.body.readyToInvest }}\nBiggest Challenge: {{ $json.body.challenge }}\nLead Score: {{ $json.lead_score }}/100\nLead Grade: {{ $json.lead_grade }}\nAI Summary: {{ $json.lead_summary }}\n\nFormat the message exactly like this:\n🔥 *New Qualified Lead* — Score: {{ $json.lead_score }}/100\n\n*👤 Contact*\n- Name: [name]\n- Email: [email]\n- Company: [company]\n\n*🏢 Business Profile*\n- Type: [business type]\n- Revenue: [revenue]\n- Budget: [budget]\n\n*🎯 What They Need*\n- Service: [service]\n- Timeline: [timeline]\n- Ready to invest: [readiness]\n\n*💬 Their Challenge*\n[challenge in one sentence]\n\n*🤖 AI Summary*\n[lead_summary]\n\n*👉 Action: Book a call →* [leave this blank, the webhook will fill Calendly link]"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1152,
+        320
+      ],
+      "id": "f9c98409-46ca-418b-af05-477b7b4f27e7",
+      "name": "Generate Warm Lead Alert",
+      "credentials": {
+        "openAiApi": {
+          "id": "M2szMxGVTSmuJNaM",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = $input.first().json.output;\n\nconst message = output[0].content[0].text;\n\nreturn [{\n  json: {\n    slack_message: message\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1504,
+        320
+      ],
+      "id": "0fcfae51-1497-49bf-83d2-e565c743fd62",
+      "name": "Format Slack Payload (Warm)"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0B1K2223AP",
+          "mode": "list",
+          "cachedResultName": "warm-leads"
+        },
+        "text": "={{ $json.slack_message }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1728,
+        320
+      ],
+      "id": "b8f26d58-4ac4-481e-8491-1d16a5d96c0c",
+      "name": "Notify Sales Team (Warm Lead)",
+      "webhookId": "59fbd41e-3f07-426b-a2a2-5c8b4f1a2c5e",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "UaCAk0ZB0ptG3vGj",
+          "name": "Slack OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Merge Lead Data": {
+      "main": [
+        [
+          {
+            "node": "Sync Lead to CRM",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Segment: Hot vs Warm Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Capture Trigger": {
+      "main": [
+        [
+          {
+            "node": "Merge Lead Data",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "AI Lead Scoring Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Lead Scoring Engine": {
+      "main": [
+        [
+          {
+            "node": "Parse Scoring Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Scoring Output": {
+      "main": [
+        [
+          {
+            "node": "Return API Response",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Lead Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync Lead to CRM": {
+      "main": [
+        []
+      ]
+    },
+    "Segment: Hot vs Warm Lead": {
+      "main": [
+        [
+          {
+            "node": "Generate Hot Lead Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate Warm Lead Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Hot Lead Alert": {
+      "main": [
+        [
+          {
+            "node": "Format Slack Payload (Hot)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Slack Payload (Hot)": {
+      "main": [
+        [
+          {
+            "node": "Notify Sales Team (Hot Lead)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Warm Lead Alert": {
+      "main": [
+        [
+          {
+            "node": "Format Slack Payload (Warm)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Slack Payload (Warm)": {
+      "main": [
+        [
+          {
+            "node": "Notify Sales Team (Warm Lead)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "48a15903-fb53-4dcb-a2d6-ee139289dd96",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "96623a84bfbda0cb6d99db3578f1c9c19e1e671abe52c7d69b4e902be7e222e5"
+  },
+  "id": "QkySfb7lHa9XDUQb",
+  "tags": []
+}

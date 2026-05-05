@@ -1,0 +1,153 @@
+{
+  "name": "Realtime Booking Sync (Cal.com → HubSpot)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### REALTIME BOOKING CAPTURE",
+        "height": 256,
+        "width": 400
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -272,
+        -48
+      ],
+      "typeVersion": 1,
+      "id": "10a26f3b-5dc3-4b77-95c4-2ece55088ada",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "### ATTENDEE DATA PROCESSING",
+        "height": 256,
+        "width": 400,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        160,
+        -48
+      ],
+      "typeVersion": 1,
+      "id": "35b7a1e1-7acb-4679-8e76-fcce142b1aa2",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "### CRM BOOKING SYNC",
+        "height": 256,
+        "width": 352,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        592,
+        -48
+      ],
+      "typeVersion": 1,
+      "id": "105c3576-ed17-4c0e-a988-77f2547aa8ef",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "update-booking",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -96,
+        32
+      ],
+      "id": "7afab167-7398-46ad-a68c-8a4766c797a9",
+      "name": "Cal.com Booking Trigger",
+      "webhookId": "35a6c513-1483-46e3-81a7-1dd201f7b1ba"
+    },
+    {
+      "parameters": {
+        "jsCode": "const payload = $input.first().json.body.payload;\n\n// Extract booker info (attendees[0] is the person who booked)\nconst booker = payload.attendees[0];\n\nconst email     = payload.responses.email.value;\nconst name      = booker.name;\nconst firstName = booker.firstName;\nconst lastName  = booker.lastName;\nconst bookingId = payload.bookingId;\nconst startTime = payload.startTime;\nconst eventTitle = payload.eventTitle;\nconst videoUrl  = payload.metadata.videoCallUrl;\n\nreturn [{\n  json: {\n    email,\n    name,\n    firstName,\n    lastName,\n    bookingId,\n    startTime,\n    eventTitle,\n    videoUrl,\n    // HubSpot fields ready to use\n    cal_scheduled: \"true\",\n    reminder_stage: \"99\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        32
+      ],
+      "id": "a3422e4e-cb3f-4017-a5de-55dba744683d",
+      "name": "Extract Attendee Details"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "email": "={{ $json.email }}",
+        "additionalFields": {
+          "customPropertiesUi": {
+            "customPropertiesValues": [
+              {
+                "property": "calendly_scheduled",
+                "value": "={{ $json.cal_scheduled }}"
+              },
+              {
+                "property": "reminder_stage",
+                "value": "={{ $json.reminder_stage }}"
+              }
+            ]
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        32
+      ],
+      "id": "d17c1836-1df2-42d3-9c1d-17a12dc547e6",
+      "name": "Update Lead Booking Status",
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "BnDMKejurKN1hJbX",
+          "name": "wajahathassan699 HubSpot API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Cal.com Booking Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Attendee Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Attendee Details": {
+      "main": [
+        [
+          {
+            "node": "Update Lead Booking Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "09f74695-c4c5-40c7-80d6-015270ab8d5b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "96623a84bfbda0cb6d99db3578f1c9c19e1e671abe52c7d69b4e902be7e222e5"
+  },
+  "id": "DC1W71tpeLIeJFMn",
+  "tags": []
+}
